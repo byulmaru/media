@@ -379,3 +379,7 @@ pnpm infra:validate
 
    기존 endpoint가 이 target과 같으면 그대로 둡니다. 다른 곳을 가리키면 소유자와 조율하고 이 배포에서 retarget하지 않습니다.
 8. endpoint 등록 뒤 caller Workflow에서 `mediaService.startUpload`, 선택적 `applyHope`, `publishUpload`를 사용할 수 있습니다. API는 기존 `/v1` inline 경로를 유지하고 Media Worker는 `media-upload` task queue에서 Nexus operation을 처리합니다. `hope.apiUrl`이 설정되면 같은 Media Worker Deployment가 `media-hope` task queue를 동시 실행 1로 처리하고 Mac mini의 Hope HTTP API를 호출합니다. Mac mini는 R2나 Temporal에 연결하지 않습니다. API와 Media Worker는 영속 볼륨 없이 기존 R2 bucket을 사용합니다. Staging workflow는 원본 `LastModified`부터 24시간 안에 게시를 기다리고, 남은 `uploads/` 원본은 48시간 lifecycle rule이 backstop으로 정리합니다. API와 Media Worker는 CPU 100m / memory 256Mi를 요청하고 CPU 1 / memory 1Gi로 제한합니다. 서버는 SIGTERM 때 요청을 drain하지 않아 pod 교체가 진행 중인 upload를 끊을 수 있습니다.
+
+## Argo CD 배포
+
+OKE의 Argo CD Application `media`는 `argocd/application.yaml`이 정의합니다. `Deploy` workflow가 main push마다 이 manifest에 커밋 SHA와 이미지 digest를 넣어 `argocd app create --upsert`로 적용합니다. 그래서 Application spec 변경도 PR로 검토하고 다음 배포에서 반영됩니다. Tailscale egress Service `hope`는 chart의 `hope.service` 값으로 렌더링합니다. 공용 인프라 저장소에는 Namespace, AppProject, RBAC만 남아 있습니다.

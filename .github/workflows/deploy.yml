@@ -54,6 +54,9 @@ jobs:
       ARGOCD_SERVER: argocd.tail1fdd55.ts.net
       IMAGE_DIGEST: ${{ needs.publish.outputs.image_digest }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install Argo CD CLI
         uses: clowdhaus/argo-cd-action@946f488cf2607049c2e6ca86902ac50783927ec1 # v4.2.0
         env:
@@ -100,7 +103,7 @@ jobs:
 
             core.setSecret(dexToken);
             core.setOutput("token", dexToken);
-      - name: Update and verify media Application
+      - name: Upsert and verify media Application
         env:
           ARGOCD_AUTH_TOKEN: ${{ steps.argocd-token.outputs.token }}
         shell: bash
@@ -118,25 +121,23 @@ jobs:
 
           if ! timeout 300s bash -euo pipefail <<'BASH'
           for attempt in {1..30}; do
-            if argocd --server "${ARGOCD_SERVER}" --grpc-web app set media \
+            if argocd --server "${ARGOCD_SERVER}" --grpc-web app create media \
+              --file argocd/application.yaml \
+              --upsert \
               --revision "${GITHUB_SHA}" \
               -p "version=${GITHUB_SHA}" \
-              -p "imageDigest=${IMAGE_DIGEST}" \
-              --sync-policy automated \
-              --auto-prune \
-              --self-heal \
-              --validate; then
+              -p "imageDigest=${IMAGE_DIGEST}"; then
               exit 0
             fi
             if [[ "${attempt}" -eq 30 ]]; then
               exit 1
             fi
-            echo "Waiting for Terraform to create the media Argo CD Application (attempt ${attempt}/30)."
+            echo "Retrying Argo CD Application media upsert (attempt ${attempt}/30)."
             sleep 10
           done
           BASH
           then
-            echo "::error::Argo CD Application media was not ready after 5 minutes."
+            echo "::error::Argo CD Application media upsert did not succeed within 5 minutes."
             exit 1
           fi
 

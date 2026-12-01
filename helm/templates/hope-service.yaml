@@ -1,0 +1,21 @@
+{{- if .Values.hope.service.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: hope
+  labels:
+    app.kubernetes.io/name: media
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+  annotations:
+    tailscale.com/tailnet-fqdn: {{ required "hope.service.tailnetFqdn is required" .Values.hope.service.tailnetFqdn | quote }}
+    tailscale.com/tags: {{ required "hope.service.tailscaleTags is required" .Values.hope.service.tailscaleTags | quote }}
+    # 옛 리비전으로 되돌려도 Mac mini로 가는 tailnet 경로가 지워지지 않게 한다.
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  type: ExternalName
+  externalName: {{ .Values.hope.service.tailnetFqdn | quote }}
+  ports:
+    - name: https
+      port: 443
+{{- end }}
