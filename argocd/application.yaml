@@ -1,0 +1,49 @@
+# deploy.yml이 배포 커밋의 SHA와 이미지 digest로 targetRevision과 helm parameters를 채워 upsert한다.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: media
+  namespace: argocd
+spec:
+  project: media
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: media
+  source:
+    repoURL: https://github.com/byulmaru/media.git
+    path: helm
+    helm:
+      releaseName: media
+      valuesObject:
+        api:
+          enabled: true
+          authSecretName: media-api-auth
+        gateway:
+          name: byulmaru
+          namespace: traefik
+          sectionName: websecure
+        temporal:
+          nexusEndpoint: media-upload
+          adminToolsImage: docker.io/temporalio/admin-tools@sha256:dbc5fcd6ee8f0f4d808bf765af9a87dea9d8a283abfdcfbd2fc148496ba66107
+        secrets:
+          vaultKubernetesRole: media-worker-openbao
+          vaultKubernetesAudiences: [openbao]
+        hope:
+          apiUrl: https://jiyu-mac-mini.tail1fdd55.ts.net
+          service:
+            enabled: true
+            tailnetFqdn: jiyu-mac-mini.tail1fdd55.ts.net
+            tailscaleTags: tag:oke-media-hope
+  # Tailscale operator가 hope의 externalName을 egress proxy 주소로 바꿔 쓰므로 selfHeal이 되돌리지 않게 한다.
+  ignoreDifferences:
+    - kind: Service
+      name: hope
+      namespace: media
+      jsonPointers:
+        - /spec/externalName
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true
