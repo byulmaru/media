@@ -2,7 +2,7 @@ import { ApplicationFailure, Context } from "@temporalio/activity";
 import { createHash } from "node:crypto";
 import { request as httpsRequest } from "node:https";
 import { Readable } from "node:stream";
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 
 import {
   DEFAULT_MAX_BYTES,
@@ -423,7 +423,7 @@ async function readHopeResponse(response: HopeHttpResponse, signal: AbortSignal)
   return Buffer.concat(chunks, size);
 }
 
-async function decodeImage(bytes: Buffer, format: string): Promise<sharp.Metadata> {
+async function decodeImage(bytes: Buffer, format: string): Promise<Metadata> {
   try {
     const metadata = await sharp(bytes, { limitInputPixels: MAX_PIXELS }).metadata();
     await sharp(bytes, { limitInputPixels: MAX_PIXELS }).stats();
@@ -579,7 +579,7 @@ export function createHopeProcessingActivities(
 
             output = await readHopeResponse(response, signal);
             let outputInfo;
-            let outputMetadata: sharp.Metadata;
+            let outputMetadata: Metadata;
             try {
               outputInfo = validateImageUpload(
                 output.buffer.slice(output.byteOffset, output.byteOffset + output.byteLength) as ArrayBuffer,

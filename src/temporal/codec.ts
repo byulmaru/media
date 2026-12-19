@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import sharp from "sharp";
+import sharp, { type OutputInfo } from "sharp";
 import { rgbaToThumbHash } from "thumbhash";
 
 import { MAX_PIXELS, WEBP_QUALITY } from "../constants";
@@ -38,7 +38,7 @@ export async function transcodeUploadImage(
     // Start processing without putting the readable side into flowing mode.
     stream.read(0);
     const [infoEvents, thumbhash] = await Promise.all([infoPromise, thumbhashPromise]);
-    const [info] = infoEvents as [sharp.OutputInfo];
+    const [info] = infoEvents as [OutputInfo];
     return { stream, size: info.size, width: info.width, height: info.height, thumbhash };
   } catch (error) {
     stream?.destroy();
