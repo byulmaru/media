@@ -29,7 +29,6 @@ spec:
           vaultKubernetesRole: media-worker-openbao
           vaultKubernetesAudiences: [openbao]
         hope:
-          apiUrl: https://jiyu-mac-mini.tail1fdd55.ts.net
           service:
             enabled: true
             tailnetFqdn: jiyu-mac-mini.tail1fdd55.ts.net
