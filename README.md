@@ -382,4 +382,4 @@ pnpm infra:validate
 
 ## Argo CD 배포
 
-OKE의 Argo CD Application `media`는 `argocd/application.yaml`이 정의합니다. `Deploy` workflow가 main push마다 이 manifest에 커밋 SHA와 이미지 digest를 넣어 `argocd app create --upsert`로 적용합니다. 그래서 Application spec 변경도 PR로 검토하고 다음 배포에서 반영됩니다. Tailscale egress Service `hope`는 chart의 `hope.service` 값으로 렌더링합니다. 공용 인프라 저장소에는 Namespace, AppProject, RBAC만 남아 있습니다.
+OKE의 Argo CD Application `media`는 `argocd/application.yaml`이 정의합니다. `Deploy` workflow가 main push마다 이 manifest에 커밋 SHA와 이미지 digest를 넣어 `argocd app create --upsert`로 적용합니다. 그래서 Application spec 변경도 PR로 검토하고 다음 배포에서 반영됩니다. Tailscale egress Service `hope`는 chart의 `hope.service` 값으로 렌더링합니다. Namespace는 첫 동기화 때 Argo CD가 만들고, 공용 인프라 저장소에는 AppProject와 RBAC만 남아 있습니다.
