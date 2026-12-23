@@ -17,11 +17,11 @@ spec:
       valuesObject:
         api:
           enabled: true
-          authSecretName: media-api-auth
+          authSecretName: env
         gateway:
           name: byulmaru
           namespace: traefik
-          sectionName: websecure
+          sectionName: websecure-media-api
         temporal:
           nexusEndpoint: media-upload
           adminToolsImage: docker.io/temporalio/admin-tools@sha256:dbc5fcd6ee8f0f4d808bf765af9a87dea9d8a283abfdcfbd2fc148496ba66107
@@ -46,4 +46,5 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
+      - CreateNamespace=true
       - RespectIgnoreDifferences=true
