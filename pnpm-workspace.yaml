@@ -8,4 +8,5 @@ minimumReleaseAgeExclude:
   - '@cloudflare/workers-types@5.20260716.1'
 overrides:
   miniflare>sharp: 0.35.6
+  miniflare>ws: 8.23.2
   vite@7: ^7.3.8
